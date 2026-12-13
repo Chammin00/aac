@@ -418,3 +418,149 @@ body.theme-high-contrast .yesno-mega-btn.btn-no {
   border: 4px solid #ff3333;
   color: #ff3333;
 }
+
+
+/* ==========================================================================
+   CLINICAL WHITE-PAPER SUITE (PROGRESSIVE MASKING, QUICKFIRES, KEYBOARD, SPOTLIGHT)
+   ========================================================================== */
+
+.emerg-btn.emerg-clinical-qf {
+  background: rgba(234, 179, 8, 0.16);
+  border-color: #eab308;
+  color: #fef08a;
+}
+.emerg-btn.emerg-clinical-kb {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+  color: #bae6fd;
+}
+.emerg-btn.emerg-clinical-mask {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: #a855f7;
+  color: #e9d5ff;
+}
+
+/* Progressive Language Masked Tile: keeps exact fixed motor-plan slot! */
+.aac-tile.tile-masked {
+  opacity: 0.09 !important;
+  filter: grayscale(1);
+  pointer-events: none;
+  border-style: dashed !important;
+  box-shadow: none !important;
+}
+
+/* Word Finder Motor-Plan Spotlight Pulse */
+.aac-tile.tile-motor-spotlight {
+  position: relative;
+  z-index: 25;
+  box-shadow: 0 0 0 5px #facc15, 0 0 32px rgba(250, 204, 21, 0.85) !important;
+  transform: scale(1.06);
+  animation: spotlightPulse 0.7s ease-in-out infinite alternate;
+}
+@keyframes spotlightPulse {
+  from { box-shadow: 0 0 0 4px #facc15, 0 0 22px rgba(250, 204, 21, 0.7); }
+  to { box-shadow: 0 0 0 8px #ffffff, 0 0 42px rgba(250, 204, 21, 1); }
+}
+
+/* QuickFires Grid */
+.quickfires-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+.quickfire-btn {
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--gh-border-default);
+  background: var(--gh-card-bg);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.quickfire-btn:hover { background: rgba(51, 65, 85, 0.9); transform: translateY(-1px); }
+.quickfire-btn.qf-fired { background: #16a34a; color: #ffffff; transform: scale(0.97); }
+
+/* Phonetic Keyboard */
+.kb-display-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.kb-text-input {
+  flex: 1;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--gh-border-default);
+  background: var(--gh-canvas-inset);
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.kb-pred-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.kb-keys-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kb-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+.kb-key {
+  flex: 1;
+  max-width: 72px;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid var(--gh-border-default);
+  background: var(--gh-card-bg);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+.kb-key:active { transform: translateY(1px) scale(0.96); background: var(--gh-accent-blue); }
+.kb-key.kb-space { max-width: 280px; flex: 3; }
+.kb-key.kb-wide { max-width: 130px; flex: 1.5; font-size: 0.78rem; }
+
+/* Progressive Mask Stages Grid */
+.mask-stages-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .mask-stages-grid { grid-template-columns: 1fr; }
+}
+.mask-stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--gh-border-default);
+  background: var(--gh-canvas-inset);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+.mask-stage-card span {
+  font-size: 0.78rem;
+  color: var(--gh-text-secondary);
+}
+.mask-stage-card.active {
+  border-color: #a855f7;
+  background: rgba(168, 85, 247, 0.16);
+}

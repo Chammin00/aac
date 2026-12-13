@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amina-aac-v10';
+const CACHE_NAME = 'amina-aac-v11';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const ASSETS_TO_CACHE = [
   './js/device-engine.js',
   './js/aac-app.js',
   './js/aac-power-features.js',
+  './js/aac-clinical-suite.js',
   './manifest.json',
   './assets/amina-avatar.svg',
   './read-for-me.html',
