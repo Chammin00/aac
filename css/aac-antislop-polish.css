@@ -1,0 +1,286 @@
+/* ==========================================================================
+   AMINA AAC — GITHUB PRIMER + GOOGLE MATERIAL DESIGN 3 ANTI-SLOP POLISH
+   - Strict 4px / 8px mathematical spacing grid
+   - Crisp 1px hairline borders (#30363d) instead of muddy heavy shadows
+   - Single-row 52px decluttered header (1-to-3 visual hierarchy rule)
+   - Zero floating card overlap over bottom dock or AAC tiles
+   - Clean 3D WebGL Food Wheel stage presentation
+   ========================================================================== */
+
+/* 1. Decluttered Single-Row Primer / M3 App Header */
+.app-header {
+  min-height: 52px !important;
+  padding: 6px 12px !important;
+  gap: 8px !important;
+  border-bottom: 1px solid var(--gh-border-default) !important;
+  background: var(--gh-canvas-subtle) !important;
+  box-shadow: none !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.app-header::-webkit-scrollbar { display: none; }
+
+/* Remove redundant secondary pills from top bar (all cleanly organized inside Menu) */
+#device-profile-pill,
+#btn-kiosk-fullscreen,
+#btn-edit-mode,
+#btn-help-guide {
+  display: none !important;
+}
+
+.brand-section,
+.header-actions {
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0;
+}
+
+.brand-badge {
+  font-size: 0.85rem !important;
+  letter-spacing: 0.04em !important;
+  padding: 0 4px !important;
+}
+
+.narrator-pill {
+  padding: 4px 10px !important;
+  font-size: 0.78rem !important;
+  border: 1px solid var(--gh-border-default) !important;
+  background: var(--gh-canvas-inset) !important;
+  box-shadow: none !important;
+}
+
+/* Segmented M3 / Primer Navigation Tabs */
+.desktop-mode-tabs {
+  background: var(--gh-canvas-inset);
+  border: 1px solid var(--gh-border-default);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px !important;
+}
+.desktop-mode-tabs .header-btn {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 5px 10px !important;
+  font-size: 0.78rem !important;
+  border-radius: 7px !important;
+  color: var(--gh-text-secondary) !important;
+}
+.desktop-mode-tabs .header-btn:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--gh-text-primary) !important;
+}
+.desktop-mode-tabs .header-btn.active {
+  background: rgba(88, 166, 255, 0.16) !important;
+  border-color: rgba(88, 166, 255, 0.45) !important;
+  color: #ffffff !important;
+}
+
+/* 2. Crisp 1px Sentence Strip & Ribbon Containment (No nested box clutter) */
+.sentence-strip-container {
+  padding: 8px 12px !important;
+  gap: 8px !important;
+  background: var(--gh-canvas-subtle) !important;
+  border-bottom: 1px solid var(--gh-border-default) !important;
+  box-shadow: none !important;
+}
+.sentence-display {
+  border: 1px solid var(--gh-border-default) !important;
+  background: var(--gh-canvas-inset) !important;
+  border-radius: 10px !important;
+  min-height: 52px !important;
+  padding: 6px 10px !important;
+}
+.strip-controls {
+  gap: 6px !important;
+}
+.strip-btn {
+  border: 1px solid var(--gh-border-default) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease !important;
+}
+.strip-btn:active {
+  transform: scale(0.97) !important;
+}
+.strip-btn.btn-speak {
+  background: #238636 !important;
+  border-color: #3fb950 !important;
+  color: #ffffff !important;
+}
+.strip-btn.btn-speak:hover {
+  background: #2ea043 !important;
+}
+
+/* 3. Clean Favorites & Category Bars */
+.favorites-ribbon-container {
+  padding: 6px 12px !important;
+  gap: 6px !important;
+  border-bottom: 1px solid var(--gh-border-muted) !important;
+  background: var(--gh-canvas-default) !important;
+}
+.fav-chip {
+  border-radius: 8px !important;
+  border: 1px solid var(--gh-border-default) !important;
+  box-shadow: none !important;
+  padding: 5px 10px !important;
+  font-size: 0.8rem !important;
+}
+.category-nav-bar {
+  padding: 6px 12px !important;
+  gap: 6px !important;
+  border-bottom: 1px solid var(--gh-border-default) !important;
+  background: var(--gh-canvas-subtle) !important;
+}
+
+/* 4. Eliminate Floating Narrator Island Overlap (Anti-Slop Rule #2) */
+.narrator-hud-card {
+  bottom: 64px !important;
+  right: 12px !important;
+  padding: 8px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--gh-border-default) !important;
+  background: rgba(13, 17, 23, 0.94) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.narrator-hud-card.speaking {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 5. Clean Bottom Emergency & Clinical Dock (Strict 8px Grid, 1px Borders) */
+.emergency-quick-dock {
+  padding: 6px 12px !important;
+  gap: 8px !important;
+  background: var(--gh-canvas-subtle) !important;
+  border-top: 1px solid var(--gh-border-default) !important;
+}
+.emerg-btn {
+  min-height: 38px !important;
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  font-size: 0.74rem !important;
+  box-shadow: none !important;
+}
+
+/* 6. 3D Food Wheel Stage Layout (Clean Primer Console) */
+.wheel-3d-shell {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.wheel-3d-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gh-border-default);
+}
+.wheel-3d-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .wheel-3d-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.wheel-3d-stage-card {
+  background: var(--gh-canvas-subtle);
+  border: 1px solid var(--gh-border-default);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.wheel-3d-canvas-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, #161b22 0%, #090d16 72%);
+  border: 1px solid var(--gh-border-muted);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#food-wheel-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+#food-wheel-3d-canvas:active {
+  cursor: grabbing;
+}
+.wheel-spin-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 28px;
+  border-radius: 10px;
+  border: 1px solid #fb923c;
+  background: #ea580c;
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+.wheel-spin-primary-btn:hover {
+  background: #f97316;
+}
+.wheel-spin-primary-btn:active {
+  transform: scale(0.97);
+}
+.wheel-spin-primary-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.wheel-panel-card {
+  background: var(--gh-canvas-subtle);
+  border: 1px solid var(--gh-border-default);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wheel-choice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--gh-canvas-inset);
+  border: 1px solid var(--gh-border-default);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gh-text-primary);
+}
+.wheel-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

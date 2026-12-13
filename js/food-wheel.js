@@ -10,6 +10,23 @@
  */
 
 const DEFAULT_FOOD_WHEELS = {
+  "favorites": {
+    id: "favorites",
+    name: "Favorite Foods 3D Wheel",
+    icon: "🍔",
+    description: "Top 7 favorite meals and fries ready to spin in 3D",
+    themeColor: "#f97316",
+    items: [
+      { id: "fav_1", name: "Chick-fil-A Fries", icon: "🍟", color: "#dc2626" },
+      { id: "fav_2", name: "McDonald's Fries", icon: "🍟", color: "#ca8a04" },
+      { id: "fav_3", name: "Cane's Chicken", icon: "🍗", color: "#ea580c" },
+      { id: "fav_4", name: "Whataburger ChickStrip Meal", icon: "🍔", color: "#f97316" },
+      { id: "fav_5", name: "Wingstop", icon: "🍗", color: "#15803d" },
+      { id: "fav_6", name: "Braum's", icon: "🍦", color: "#2563eb" },
+      { id: "fav_7", name: "Sonic Chicken Bites", icon: "🍗", color: "#0284c7" }
+    ]
+  },
+
   "snacks": {
     id: "snacks",
     name: "Favorite Snacks Wheel",
@@ -70,9 +87,9 @@ const DEFAULT_FOOD_WHEELS = {
 
 class FoodWheelManager {
   constructor() {
-    this.storageKey = "AMINA_FOOD_WHEELS_V1";
+    this.storageKey = "AMINA_FOOD_WHEELS_V2";
     this.wheels = this.loadWheels();
-    this.activeWheelId = "snacks"; // "snacks" | "restaurants" | "homecooked"
+    this.activeWheelId = "favorites"; // "favorites" | "snacks" | "restaurants" | "homecooked"
 
     // Animation & Physics State
     this.currentAngle = 0; // in radians
