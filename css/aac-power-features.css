@@ -1,0 +1,420 @@
+/* ==========================================================================
+   AMINA AAC POWER FEATURES — INSTANT YES/NO PROMPT, PREDICTIVE RIBBON,
+   ALWAYS-ON EMERGENCY & SENSORY BAR, AND NOW-NEXT-THEN ROUTINE SCHEDULER
+   ========================================================================== */
+
+/* 1. Smart Next-Word Predictive Ribbon */
+.prediction-ribbon-container {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(90deg, rgba(13, 17, 23, 0.96), rgba(22, 27, 34, 0.94));
+  border-bottom: 1px solid var(--gh-border-default);
+  overflow-x: auto;
+  scrollbar-width: none;
+  z-index: 22;
+}
+.prediction-ribbon-container::-webkit-scrollbar { display: none; }
+.prediction-ribbon-container.visible {
+  display: flex;
+}
+.prediction-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gh-accent-blue);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pred-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(88, 166, 255, 0.45);
+  background: rgba(88, 166, 255, 0.14);
+  color: var(--gh-text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.pred-chip:hover {
+  background: rgba(88, 166, 255, 0.28);
+  border-color: #79c0ff;
+  transform: translateY(-1px);
+}
+.pred-chip:active {
+  transform: translateY(1px) scale(0.97);
+}
+.pred-chip.pred-question-chip {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+/* 2. Always-Visible Persistent Emergency, Sensory & Quick-Action Bar */
+.emergency-quick-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--gh-canvas-subtle);
+  border-top: 1px solid var(--gh-border-default);
+  z-index: 40;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.emergency-quick-dock::-webkit-scrollbar { display: none; }
+
+.quick-dock-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.emerg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--gh-border-default);
+  background: var(--gh-card-bg);
+  color: var(--gh-text-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.emerg-btn:active {
+  transform: translateY(1px) scale(0.97);
+}
+.emerg-btn.emerg-help {
+  background: rgba(248, 81, 73, 0.2);
+  border-color: #f85149;
+  color: #ffa198;
+}
+.emerg-btn.emerg-help:hover { background: rgba(248, 81, 73, 0.34); }
+
+.emerg-btn.emerg-pain {
+  background: rgba(240, 136, 62, 0.18);
+  border-color: #f0883e;
+  color: #fed7aa;
+}
+.emerg-btn.emerg-bathroom {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+  color: #bae6fd;
+}
+.emerg-btn.emerg-sensory {
+  background: rgba(188, 140, 255, 0.16);
+  border-color: #bc8cff;
+  color: #e9d5ff;
+}
+.emerg-btn.emerg-stop {
+  background: rgba(234, 179, 8, 0.16);
+  border-color: #eab308;
+  color: #fef08a;
+}
+.emerg-btn.emerg-yesno {
+  background: linear-gradient(90deg, rgba(22, 163, 74, 0.28) 0%, rgba(220, 38, 38, 0.28) 100%);
+  border-color: #4ade80;
+  color: #ffffff;
+}
+.emerg-btn.emerg-routine {
+  background: rgba(88, 166, 255, 0.18);
+  border-color: #58a6ff;
+  color: #dbeafe;
+}
+
+/* 3. Instant High-Contrast YES / NO Prompt Overlay */
+.yesno-prompt-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 18, 0.88);
+  backdrop-filter: blur(10px);
+  z-index: 9800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.yesno-prompt-backdrop.open {
+  display: flex;
+  animation: yesnoFadeIn 0.18s ease-out;
+}
+@keyframes yesnoFadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.yesno-prompt-card {
+  width: 100%;
+  max-width: 780px;
+  background: var(--gh-canvas-subtle);
+  border: 2px solid var(--gh-border-default);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.yesno-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.yesno-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(88, 166, 255, 0.16);
+  border: 1px solid rgba(88, 166, 255, 0.45);
+  color: #79c0ff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.yesno-phrase-box {
+  background: var(--gh-canvas-inset);
+  border: 1px solid var(--gh-border-default);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.yesno-phrase-text {
+  font-size: clamp(1.35rem, 3.2vw, 2.15rem);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.2;
+}
+.yesno-repeat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #58a6ff;
+  background: rgba(88, 166, 255, 0.16);
+  color: #93c5fd;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.yesno-choices-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.yesno-mega-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: clamp(160px, 28vh, 240px);
+  border-radius: 20px;
+  border: 3px solid transparent;
+  cursor: pointer;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 12px 30px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.yesno-mega-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.yesno-mega-btn:active {
+  transform: translateY(2px) scale(0.97);
+}
+.yesno-mega-btn.btn-yes {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  border-color: #86efac;
+  box-shadow: 0 0 28px rgba(34, 197, 94, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+.yesno-mega-btn.btn-no {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border-color: #fca5a5;
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+.yesno-mega-btn.chosen-pulse {
+  transform: scale(1.04);
+  box-shadow: 0 0 42px rgba(255, 255, 255, 0.8);
+}
+.yesno-mega-label {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1;
+}
+.yesno-mega-sub {
+  font-size: 0.9rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.yesno-secondary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.yesno-sub-btn {
+  flex: 1;
+  min-width: 120px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--gh-border-default);
+  background: var(--gh-card-bg);
+  color: var(--gh-text-primary);
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.yesno-sub-btn:hover {
+  border-color: #94a3b8;
+  background: rgba(51, 65, 85, 0.85);
+}
+
+/* Caregiver Partner Ask Input inside Yes/No Modal */
+.partner-ask-row {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gh-border-muted);
+}
+.partner-ask-input {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--gh-border-default);
+  background: var(--gh-canvas-inset);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.partner-ask-input:focus {
+  outline: 2px solid var(--gh-accent-blue);
+  border-color: var(--gh-accent-blue);
+}
+
+/* 4. Now -> Next -> Then Visual Routine Modal */
+.routine-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 680px) {
+  .routine-slots-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.routine-slot-card {
+  background: var(--gh-canvas-inset);
+  border: 2px solid var(--gh-border-default);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.routine-slot-card.slot-now {
+  border-color: #22c55e;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+}
+.routine-slot-card.slot-next {
+  border-color: #58a6ff;
+}
+.routine-slot-card.slot-then {
+  border-color: #f0883e;
+}
+.routine-slot-card.slot-done {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.routine-step-badge {
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+.routine-icon {
+  font-size: 2.8rem;
+  line-height: 1;
+}
+.routine-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+.routine-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.routine-preset-chip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--gh-border-default);
+  background: var(--gh-card-bg);
+  color: var(--gh-text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.routine-preset-chip:hover {
+  border-color: var(--gh-accent-blue);
+}
+
+/* High Contrast (CVI) overrides for Yes/No Prompt */
+body.theme-high-contrast .yesno-mega-btn.btn-yes {
+  background: #000000;
+  border: 4px solid #00ff66;
+  color: #00ff66;
+}
+body.theme-high-contrast .yesno-mega-btn.btn-no {
+  background: #000000;
+  border: 4px solid #ff3333;
+  color: #ff3333;
+}

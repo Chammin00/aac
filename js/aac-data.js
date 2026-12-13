@@ -143,6 +143,7 @@ const DEFAULT_BOARDS = {
       { id: "fd_5", label: "Banana", speech: "banana", category: "noun", icon: "🍌" },
       { id: "fd_6", label: "Bread / Toast", speech: "bread", category: "noun", icon: "🍞" },
       { id: "fd_7", label: "Pizza", speech: "pizza", category: "noun", icon: "🍕" },
+      { id: "fd_whataburger", label: "Whataburger", speech: "Whataburger", category: "noun", icon: "🍔" },
       { id: "fd_8", label: "Chicken", speech: "chicken", category: "noun", icon: "🍗" },
 
       { id: "fd_9", label: "Snack", speech: "snack", category: "noun", icon: "🥨" },

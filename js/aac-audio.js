@@ -274,27 +274,48 @@ class AacAudioEngine {
    * and broadcast to operating system screen readers via ARIA live region
    */
   speak(text, customPitch = null, customRate = null) {
-    if (!this.synth) return;
     this.resumeAudioContext();
     this.hapticPulse();
+
+    const cleanText = String(text || "").trim();
+    if (!cleanText) return;
+
+    // Broadcast to system screen reader live region
+    this.announceToScreenReader(cleanText);
+
+    const effectivePitch = customPitch !== null ? customPitch : this.pitch;
+    const effectiveRate = customRate !== null ? customRate : this.rate;
+
+    // Native Android APK TextToSpeech Bridge (guarantees offline speech on all Android WebViews)
+    if (typeof window !== "undefined" && window.AndroidAAC && typeof window.AndroidAAC.speak === "function") {
+      try {
+        this.isSpeaking = true;
+        if (this.onStateChange) this.onStateChange(true, cleanText);
+        window.AndroidAAC.speak(cleanText, effectiveRate, effectivePitch);
+        clearTimeout(this._androidSpeakTimer);
+        this._androidSpeakTimer = setTimeout(() => {
+          this.isSpeaking = false;
+          if (this.onStateChange) this.onStateChange(false, cleanText);
+        }, Math.max(900, cleanText.length * 65));
+        return;
+      } catch (e) {
+        console.warn("AndroidAAC TTS bridge fallback:", e);
+      }
+    }
+
+    if (!this.synth) return;
 
     // Cancel current speaking if active
     if (this.synth.speaking) {
       this.synth.cancel();
     }
 
-    const cleanText = text.trim();
-    if (!cleanText) return;
-
-    // Broadcast to system screen reader live region
-    this.announceToScreenReader(cleanText);
-
     const utterance = new SpeechSynthesisUtterance(cleanText);
     if (this.selectedVoice) {
       utterance.voice = this.selectedVoice;
     }
-    utterance.pitch = customPitch !== null ? customPitch : this.pitch;
-    utterance.rate = customRate !== null ? customRate : this.rate;
+    utterance.pitch = effectivePitch;
+    utterance.rate = effectiveRate;
     utterance.volume = this.volume;
 
     utterance.onstart = () => {
@@ -765,6 +786,12 @@ class AacAudioEngine {
    * Mobile haptic vibration pulse with custom duration
    */
   hapticPulse(durationMs = 12) {
+    if (typeof window !== "undefined" && window.AndroidAAC && typeof window.AndroidAAC.vibrate === "function") {
+      try {
+        window.AndroidAAC.vibrate(durationMs);
+        return;
+      } catch (e) {}
+    }
     if (typeof navigator !== "undefined" && navigator.vibrate) {
       try {
         navigator.vibrate(durationMs);

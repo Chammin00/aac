@@ -39,6 +39,18 @@ class SmartFavoritesEngine {
       phraseCounts: {},
       pinnedPhrases: [
         {
+          id: "pin_whataburger",
+          text: "I want Whataburger?",
+          icon: "🍔",
+          category: "noun",
+          count: 6,
+          chips: [
+            { label: "I", speech: "I", icon: "👤", category: "people" },
+            { label: "WANT", speech: "want", icon: "🤲", category: "verb" },
+            { label: "WHATABURGER?", speech: "Whataburger?", icon: "🍔", category: "noun" }
+          ]
+        },
+        {
           id: "pin_1",
           text: "I want water please",
           icon: "💧",
@@ -253,13 +265,16 @@ class SmartFavoritesEngine {
     const clean = lastWord.toLowerCase().trim();
 
     const bigramMap = {
-      "i": ["want", "like", "feel", "see", "need", "go"],
-      "want": ["more", "water", "eat", "play", "help", "bathroom"],
-      "like": ["play", "music", "book", "good", "outside"],
-      "feel": ["happy", "sad", "tired", "hungry", "excited"],
+      "i": ["want", "need", "feel", "like", "see", "go"],
+      "want": ["whataburger", "water", "pizza", "snack", "more", "play", "help", "bathroom"],
+      "need": ["help", "bathroom", "water", "break", "more", "medicine"],
+      "like": ["whataburger", "play", "music", "book", "pizza", "outside"],
+      "feel": ["happy", "sad", "tired", "hungry", "hurts", "excited"],
       "see": ["cat", "dog", "car", "bird", "friend"],
-      "go": ["outside", "home", "park", "school", "bathroom"],
-      "more": ["please", "food", "water", "play", "time"]
+      "go": ["whataburger", "outside", "home", "park", "school", "bathroom"],
+      "more": ["please", "food", "water", "play", "time"],
+      "eat": ["whataburger", "pizza", "chicken", "snack", "apple", "cookie"],
+      "play": ["cowboys", "invaders", "game", "outside", "music"]
     };
 
     const suggestions = bigramMap[clean] || [];

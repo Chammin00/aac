@@ -37,6 +37,7 @@ const DEFAULT_FOOD_WHEELS = {
     description: "Dining out, drive-thru, and favorite takeout spots",
     themeColor: "#ef4444",
     items: [
+      { id: "rst_whataburger", name: "Whataburger", icon: "🍔", color: "#f97316" },
       { id: "rst_1", name: "Pizza Parlor", icon: "🍕", color: "#dc2626" },
       { id: "rst_2", name: "Burgers & Fries", icon: "🍔", color: "#ea580c" },
       { id: "rst_3", name: "Taco Spot", icon: "🌮", color: "#f59e0b" },
