@@ -143,7 +143,13 @@ const DEFAULT_BOARDS = {
       { id: "fd_5", label: "Banana", speech: "banana", category: "noun", icon: "🍌" },
       { id: "fd_6", label: "Bread / Toast", speech: "bread", category: "noun", icon: "🍞" },
       { id: "fd_7", label: "Pizza", speech: "pizza", category: "noun", icon: "🍕" },
-      { id: "fd_whataburger", label: "Whataburger", speech: "Whataburger", category: "noun", icon: "🍔" },
+      { id: "fd_whataburger", label: "Whataburger", speech: "Whataburger ChickStrip Meal", category: "noun", icon: "🍔" },
+      { id: "fd_cfa_fries", label: "Chick-fil-A Fries", speech: "Chick-fil-A fries", category: "noun", icon: "🍟" },
+      { id: "fd_mcd_fries", label: "McDonald's Fries", speech: "McDonald's fries", category: "noun", icon: "🍟" },
+      { id: "fd_canes", label: "Cane's Chicken", speech: "Cane's chicken", category: "noun", icon: "🍗" },
+      { id: "fd_wingstop", label: "Wingstop", speech: "Wingstop", category: "noun", icon: "🍗" },
+      { id: "fd_braums", label: "Braum's", speech: "Braum's", category: "noun", icon: "🍦" },
+      { id: "fd_sonic_bites", label: "Sonic Bites", speech: "Sonic chicken bites", category: "noun", icon: "🍗" },
       { id: "fd_8", label: "Chicken", speech: "chicken", category: "noun", icon: "🍗" },
 
       { id: "fd_9", label: "Snack", speech: "snack", category: "noun", icon: "🥨" },
@@ -224,7 +230,17 @@ class AacDataManager {
     try {
       const saved = localStorage.getItem(this.storageKey);
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        // Safely merge any newly added default favorite food tiles into existing cached food_drinks board
+        if (parsed.food_drinks && Array.isArray(parsed.food_drinks.tiles) && DEFAULT_BOARDS.food_drinks) {
+          const existingIds = new Set(parsed.food_drinks.tiles.map(t => t.id));
+          DEFAULT_BOARDS.food_drinks.tiles.forEach(defTile => {
+            if (!existingIds.has(defTile.id)) {
+              parsed.food_drinks.tiles.push(JSON.parse(JSON.stringify(defTile)));
+            }
+          });
+        }
+        return parsed;
       }
     } catch (e) {
       console.warn("Could not load stored AAC boards, defaulting:", e);
