@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amina-aac-v13';
+const CACHE_NAME = 'amina-aac-v14';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

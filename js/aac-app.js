@@ -1124,7 +1124,7 @@ class AacApp {
 
   starCurrentSentence() {
     if (this.sentenceStrip.length === 0) {
-      alert("Build a sentence first to save it to your Favorites!");
+      this.showToast("Build a sentence first to save it to Favorites.", "info");
       return;
     }
     const pinned = window.smartFavorites.pinSentence(this.sentenceStrip);
@@ -1235,27 +1235,95 @@ class AacApp {
   applyModifier(suffix) {
     if (this.sentenceStrip.length === 0) return;
     const last = this.sentenceStrip[this.sentenceStrip.length - 1];
-    if (suffix === "s") {
-      last.label += "s";
-      last.speech += "s";
-    } else if (suffix === "ing") {
-      last.label += "ing";
-      last.speech += "ing";
-    } else if (suffix === "ed") {
-      last.label += "ed";
-      last.speech += "ed";
-    }
+    const baseRaw = (last._baseSpeech || last.speech || last.label || "").trim();
+    const baseLower = baseRaw.toLowerCase();
+    last._baseSpeech = baseRaw;
+
+    const irregularPast = {
+      go: "went", eat: "ate", drink: "drank", see: "saw", look: "looked",
+      make: "made", feel: "felt", give: "gave", take: "took", come: "came",
+      run: "ran", sit: "sat", sleep: "slept", say: "said", tell: "told",
+      have: "had", do: "did", buy: "bought", get: "got", read: "read",
+      put: "put", hurt: "hurt", draw: "drew", build: "built", blow: "blew"
+    };
+    const irregularThird = { have: "has", do: "does", go: "goes" };
+    const doubleFinal = new Set(["stop", "run", "sit", "get", "put", "cut", "hug", "swim", "hop", "nap", "chat", "spin"]);
+
+    const inflectWord = (word, form) => {
+      const w = word.toLowerCase();
+      if (form === "s") {
+        if (irregularThird[w]) return irregularThird[w];
+        if (/(s|sh|ch|x|z|o)$/.test(w)) return w + "es";
+        if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies";
+        return w + "s";
+      }
+      if (form === "ing") {
+        if (doubleFinal.has(w)) return w + w.slice(-1) + "ing";
+        if (/ie$/.test(w)) return w.slice(0, -2) + "ying";
+        if (/[^e]e$/.test(w) && w.length > 2) return w.slice(0, -1) + "ing";
+        return w + "ing";
+      }
+      if (form === "ed") {
+        if (irregularPast[w]) return irregularPast[w];
+        if (doubleFinal.has(w)) return w + w.slice(-1) + "ed";
+        if (/e$/.test(w)) return w + "d";
+        if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ied";
+        return w + "ed";
+      }
+      return w;
+    };
+
+    // Inflect only the last word if multi-word speech (e.g. "play game" -> "playing game" or single word)
+    const parts = baseRaw.split(/\s+/);
+    const targetIdx = (parts.length > 1 && ["play", "go", "eat", "drink", "read", "draw", "watch", "listen", "take", "build", "blow"].includes(parts[0].toLowerCase()))
+      ? 0
+      : parts.length - 1;
+    parts[targetIdx] = inflectWord(parts[targetIdx], suffix);
+    const result = parts.join(" ");
+
+    last.speech = result;
+    last.label = result.toUpperCase();
     window.aacAudio.speak(last.speech);
     this.renderSentenceStrip();
   }
 
+  showToast(message, type = "info") {
+    let container = document.getElementById("aac-toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "aac-toast-container";
+      container.setAttribute("role", "status");
+      container.setAttribute("aria-live", "polite");
+      container.style.cssText = "position:fixed; top:62px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:6px; pointer-events:none; max-width:92vw;";
+      document.body.appendChild(container);
+    }
+    const accent = type === "error" ? "#f85149" : (type === "success" ? "#3fb950" : "#58a6ff");
+    const toast = document.createElement("div");
+    toast.style.cssText = `background:rgba(13,17,23,0.96); color:#f0f6fc; border:1px solid ${accent}; border-left:4px solid ${accent}; border-radius:10px; padding:10px 16px; font-size:0.86rem; font-weight:700; box-shadow:0 10px 28px rgba(0,0,0,0.65); transition:opacity 0.25s ease;`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      setTimeout(() => toast.remove(), 260);
+    }, 2600);
+  }
+
   copySentenceText() {
-    if (this.sentenceStrip.length === 0) return;
+    if (this.sentenceStrip.length === 0) {
+      this.showToast("Build a sentence first to copy it.", "info");
+      return;
+    }
     const text = this.sentenceStrip.map(c => c.speech).join(" ");
-    navigator.clipboard.writeText(text).then(() => {
-      window.aacAudio.playTap();
-      alert(`Copied sentence: "${text}"`);
-    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        window.aacAudio.playTap();
+        this.showToast(`Copied: "${text}"`, "success");
+      }).catch(() => {
+        this.showToast(`Sentence ready: "${text}"`, "info");
+      });
+    } else {
+      this.showToast(`Sentence ready: "${text}"`, "info");
+    }
   }
 
   shareSentence() {
@@ -1290,12 +1358,23 @@ class AacApp {
     this.updateSwitchScanHighlight();
 
     this.switchScanning.timer = setInterval(() => {
-      const tiles = this.el.aacGrid.querySelectorAll(".aac-tile");
+      const tiles = this.getScannableTiles();
       if (tiles.length === 0) return;
 
       this.switchScanning.currentIndex = (this.switchScanning.currentIndex + 1) % tiles.length;
       this.updateSwitchScanHighlight();
     }, this.switchScanning.speedMs);
+  }
+
+  getScannableTiles() {
+    return Array.from(this.el.aacGrid.querySelectorAll(".aac-tile:not(.tile-masked)"));
+  }
+
+  stepSwitchScanForward() {
+    const tiles = this.getScannableTiles();
+    if (tiles.length === 0) return;
+    this.switchScanning.currentIndex = (this.switchScanning.currentIndex + 1) % tiles.length;
+    this.updateSwitchScanHighlight();
   }
 
   stopSwitchScan() {
@@ -1308,16 +1387,27 @@ class AacApp {
   }
 
   updateSwitchScanHighlight() {
-    const tiles = this.el.aacGrid.querySelectorAll(".aac-tile");
-    tiles.forEach((t, idx) => {
-      t.classList.toggle("switch-highlight", idx === this.switchScanning.currentIndex);
-    });
-    window.aacAudio.playScanTick();
+    const allTiles = this.el.aacGrid.querySelectorAll(".aac-tile");
+    allTiles.forEach(t => t.classList.remove("switch-highlight"));
+    const tiles = this.getScannableTiles();
+    if (tiles.length === 0) return;
+    const idx = this.switchScanning.currentIndex % tiles.length;
+    const active = tiles[idx];
+    if (active) {
+      active.classList.add("switch-highlight");
+      active.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      window.aacAudio.playScanTick();
+      if (this.switchScanning.auditoryPreview && window.aacAudio) {
+        const lbl = active.querySelector(".tile-label")?.textContent?.trim();
+        if (lbl) window.aacAudio.speak(lbl, 1.02, 1.15);
+      }
+    }
   }
 
   handleSwitchActivation() {
-    const tiles = this.el.aacGrid.querySelectorAll(".aac-tile");
-    const activeTile = tiles[this.switchScanning.currentIndex];
+    const tiles = this.getScannableTiles();
+    if (tiles.length === 0) return;
+    const activeTile = tiles[this.switchScanning.currentIndex % tiles.length];
     if (activeTile) {
       activeTile.click();
     }
@@ -2479,7 +2569,7 @@ class AacApp {
 
   exportSessionCSV() {
     if (this.sessionLog.length === 0) {
-      alert("No communication events recorded in this session yet. Tap symbols to generate therapy data!");
+      this.showToast("Tap symbols first to record SLP session therapy data.", "info");
       return;
     }
     const headers = ["Timestamp", "Elapsed_Sec", "Board_ID", "Tile_ID", "Label", "Category", "Spoken_Text", "Touch_Mode"];

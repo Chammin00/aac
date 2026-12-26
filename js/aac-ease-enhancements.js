@@ -324,9 +324,18 @@
                   <input type="checkbox" id="chk-easy-kid" ${this.prefs.easyKidMode ? "checked" : ""}>
                   Easy Kid Mode (Ages 3+)
                 </label>
+                <label class="ease-toggle-label">
+                  <input type="checkbox" id="chk-auditory-scan" ${this.prefs.auditoryScanPreview ? "checked" : ""}>
+                  Auditory Scan Preview (2-Switch: Tab/Right to Step, Enter/Space to Select)
+                </label>
               </div>
               <div class="history-list" id="recent-history-list"></div>
-              <div style="display:flex; justify-content:flex-end;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px solid var(--gh-border-muted);">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="header-btn accent-btn" id="btn-export-full-backup" style="font-size:0.78rem;">Export Full Backup (.json)</button>
+                  <button class="header-btn" id="btn-import-full-backup" style="font-size:0.78rem;">Restore Backup</button>
+                  <input type="file" id="input-restore-backup-file" accept=".json,application/json" style="display:none;">
+                </div>
                 <button class="header-btn" id="btn-clear-history" style="font-size:0.78rem;">Clear History</button>
               </div>
             </div>
@@ -354,10 +363,38 @@
           this.savePrefs();
           this.applyEasyModeClass();
         });
+        document.getElementById("chk-auditory-scan").addEventListener("change", (e) => {
+          this.prefs.auditoryScanPreview = e.target.checked;
+          this.savePrefs();
+          if (window.aacApp && window.aacApp.switchScanning) {
+            window.aacApp.switchScanning.auditoryPreview = e.target.checked;
+          }
+        });
+        document.getElementById("btn-export-full-backup").addEventListener("click", () => this.exportFullBackup());
+        document.getElementById("btn-import-full-backup").addEventListener("click", () => {
+          document.getElementById("input-restore-backup-file")?.click();
+        });
+        document.getElementById("input-restore-backup-file").addEventListener("change", (e) => this.importFullBackup(e));
         document.getElementById("btn-clear-history").addEventListener("click", () => {
           this.history = [];
           this.saveHistory();
           this.renderHistoryList();
+        });
+
+        // 2-Switch Step Scanning Keyboard Support (Switch 1 = Tab/ArrowRight, Switch 2 = Enter/Space)
+        window.addEventListener("keydown", (e) => {
+          if (!window.aacApp || window.aacApp.activeTab !== "aac") return;
+          if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+          if (document.getElementById("yesno-prompt-backdrop")?.classList.contains("open")) return;
+          if (window.aacApp.switchScanning && window.aacApp.switchScanning.enabled) {
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              window.aacApp.stepSwitchScanForward();
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              window.aacApp.handleSwitchActivation();
+            }
+          }
         });
       }
     }
@@ -397,8 +434,70 @@
       const m = document.getElementById("recent-history-modal");
       if (!m) return;
       document.getElementById("chk-easy-kid").checked = !!this.prefs.easyKidMode;
+      const aud = document.getElementById("chk-auditory-scan");
+      if (aud) aud.checked = !!this.prefs.auditoryScanPreview;
       this.renderHistoryList();
       m.style.display = "flex";
+    }
+
+    exportFullBackup() {
+      const keys = [
+        "AMINA_AAC_BOARDS_V1",
+        "AMINA_FAVORITES_DATA_V1",
+        "AMINA_FOOD_WHEELS_V2",
+        "AMINA_VISUAL_ROUTINE_V1",
+        "AMINA_TABLET_SETTINGS",
+        "amina_aac_voice_settings_v1",
+        "AMINA_PROGRESSIVE_MASK_STAGE",
+        "AMINA_AUTO_YESNO_ENABLED",
+        PREFS_KEY,
+        HISTORY_KEY
+      ];
+      const payload = {
+        format: "amina-aac-full-backup-v1",
+        exportedAt: new Date().toISOString(),
+        data: {}
+      };
+      keys.forEach((k) => {
+        const val = localStorage.getItem(k);
+        if (val !== null) payload.data[k] = val;
+      });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `amina_aac_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      if (window.aacApp && typeof window.aacApp.showToast === "function") {
+        window.aacApp.showToast("Full AAC profile backup downloaded!", "success");
+      }
+    }
+
+    importFullBackup(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!parsed || parsed.format !== "amina-aac-full-backup-v1" || !parsed.data) {
+            throw new Error("Unrecognized backup file format");
+          }
+          Object.entries(parsed.data).forEach(([k, v]) => {
+            if (typeof v === "string") localStorage.setItem(k, v);
+          });
+          if (window.aacApp && typeof window.aacApp.showToast === "function") {
+            window.aacApp.showToast("Backup restored! Reloading board...", "success");
+          }
+          setTimeout(() => window.location.reload(), 700);
+        } catch (err) {
+          if (window.aacApp && typeof window.aacApp.showToast === "function") {
+            window.aacApp.showToast("Could not restore backup: " + err.message, "error");
+          }
+        }
+      };
+      reader.readAsText(file);
     }
 
     renderHistoryList() {

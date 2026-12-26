@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
@@ -19,6 +20,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
 
@@ -105,6 +107,36 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             int res = tts.setLanguage(Locale.UK);
             if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
                 tts.setLanguage(Locale.US);
+            }
+            // Prefer an Afro-European / UK / Commonwealth female voice over default male voices
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                try {
+                    Set<Voice> voices = tts.getVoices();
+                    Voice bestVoice = null;
+                    int bestScore = -10000;
+                    if (voices != null) {
+                        for (Voice v : voices) {
+                            if (v == null || v.getLocale() == null) continue;
+                            String lang = v.getLocale().toLanguageTag().toLowerCase(Locale.ROOT);
+                            if (!lang.startsWith("en")) continue;
+                            String name = v.getName().toLowerCase(Locale.ROOT);
+                            int score = 0;
+                            if (name.contains("male") && !name.contains("female")) score -= 1000;
+                            if (name.contains("en-ng") || lang.contains("ng")) score += 160;
+                            if (name.contains("en-za") || lang.contains("za")) score += 140;
+                            if (lang.startsWith("en-gb") || name.contains("en-gb")) score += 110;
+                            if (name.contains("female") || name.contains("gba") || name.contains("gbc") || name.contains("sfg") || name.contains("tpf")) score += 80;
+                            if (!v.isNetworkConnectionRequired()) score += 40; // Prefer fast offline voice
+                            if (score > bestScore) {
+                                bestScore = score;
+                                bestVoice = v;
+                            }
+                        }
+                    }
+                    if (bestVoice != null && bestScore > -500) {
+                        tts.setVoice(bestVoice);
+                    }
+                } catch (Exception ignored) {}
             }
             tts.setPitch(1.06f);
             tts.setSpeechRate(0.92f);

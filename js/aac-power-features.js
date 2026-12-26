@@ -246,6 +246,10 @@
 
             <div class="partner-ask-row">
               <input type="text" class="partner-ask-input" id="partner-ask-input" placeholder="Caregiver Ask: e.g. Do you want Whataburger?" aria-label="Ask a custom yes or no question">
+              <button class="header-btn" id="btn-partner-voice-ask" style="padding:8px 12px;" title="Speak a question with your microphone to display YES / NO cards">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span>Listen</span>
+              </button>
               <button class="header-btn accent-btn" id="btn-partner-ask-go" style="padding:8px 16px;">Ask Now</button>
             </div>
           </div>
@@ -290,6 +294,44 @@
         document.getElementById("partner-ask-input").addEventListener("keydown", (e) => {
           if (e.key === "Enter") askGo();
         });
+
+        const voiceAskBtn = document.getElementById("btn-partner-voice-ask");
+        if (voiceAskBtn) {
+          voiceAskBtn.addEventListener("click", () => {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+              if (window.aacApp && typeof window.aacApp.showToast === "function") {
+                window.aacApp.showToast("Voice listen requires Chrome/Edge mic permission — type your question instead.", "info");
+              }
+              return;
+            }
+            try {
+              const rec = new SpeechRec();
+              rec.lang = "en-US";
+              rec.interimResults = false;
+              rec.maxAlternatives = 1;
+              voiceAskBtn.style.borderColor = "#f85149";
+              voiceAskBtn.querySelector("span").textContent = "Listening...";
+              rec.onresult = (ev) => {
+                const spoken = ev.results?.[0]?.[0]?.transcript?.trim();
+                if (spoken) {
+                  const formatted = spoken.endsWith("?") ? spoken : spoken + "?";
+                  this.openYesNoPrompt(formatted, false);
+                }
+              };
+              rec.onerror = () => {
+                if (window.aacApp && typeof window.aacApp.showToast === "function") {
+                  window.aacApp.showToast("Could not hear question — try again or type it.", "error");
+                }
+              };
+              rec.onend = () => {
+                voiceAskBtn.style.borderColor = "";
+                voiceAskBtn.querySelector("span").textContent = "Listen";
+              };
+              rec.start();
+            } catch (_) {}
+          });
+        }
 
         yesNoEl.addEventListener("click", (e) => {
           if (e.target === yesNoEl) this.closeYesNoPrompt();
